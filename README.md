@@ -63,7 +63,7 @@ A 3D maze game built with C++ and SFML, featuring Computer Vision gesture-based 
 - **Compiler**: clang++ or g++ with C++17 support
 - **CMake** 3.10 or newer
 - **SFML 2.6**, **yaml-cpp**, **spdlog**, **fmt**
-- **Python 3.12** with **MediaPipe** and **OpenCV** (only needed for gesture control; the game still runs with the keyboard without it)
+- **Python 3.12** (not 3.13 or newer) with **MediaPipe 0.10.15** and **OpenCV**, only needed for gesture control. The game still runs with the keyboard without it.
 
 ## Building & Running
 
@@ -90,17 +90,22 @@ sudo apt install cmake g++ libsfml-dev libyaml-cpp-dev libspdlog-dev libfmt-dev 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
+python --version                 # must print Python 3.12.x
 pip install mediapipe==0.10.15
+python -c "import mediapipe as mp; print(mp.__version__, mp.solutions.hands)"   # check: no error
 ```
+Use exactly Python 3.12 and MediaPipe 0.10.15. Newer MediaPipe releases removed the `mp.solutions` API that `vision.py` uses, and pip installs one of those if the venv uses Python 3.13 or newer.
 
-### 4. Build
+### 4. Build (from the repository root, the folder that contains `CMakeLists.txt`)
 ```bash
-mkdir -p build && cd build
+mkdir build && cd build
 # macOS: sfml@2 is keg-only, so point CMake at it
 cmake -DCMAKE_PREFIX_PATH="/opt/homebrew/opt/sfml@2;/opt/homebrew" ..
 # Linux: just run "cmake .."
 make
 ```
+
+You only need to create the build folder and run `cmake` once. After changing code, just run `make` again inside `build/`.
 
 ### 5. Run (from inside the build folder)
 ```bash
@@ -109,10 +114,21 @@ make
 The build copies `config/`, `assets/` and `vision.py` next to the `run` executable, so always start it from `build/`.
 The game finds the `.venv` in the repository root automatically. Logs are written to `build/logging/loggingFiles/`.
 
+On the first run, macOS asks whether Terminal may use the camera. Allow it, or turn it on later in
+System Settings → Privacy & Security → Camera.
+
 ### Clean the build
 ```bash
-make clean        # or delete the build folder: rm -rf build
+make clean        # or delete the build folder from the repository root: rm -rf build
 ```
+
+### Troubleshooting
+| Problem | Fix |
+|---|---|
+| `make: *** No targets specified and no makefile found` or `does not appear to contain CMakeLists.txt` | You are in a nested `build/build` folder. Go back to the repository root (`ls` shows `CMakeLists.txt`), run `rm -rf build`, then repeat step 4. |
+| `AttributeError: module 'mediapipe' has no attribute 'solutions'` | Your MediaPipe is too new. Recreate the venv with Python 3.12 and `mediapipe==0.10.15` (step 3). |
+| Gestures do nothing, no webcam window | Check camera permission for Terminal, and that `.venv` is in the repository root. |
+| `TSM AdjustCapsLockLED...` message on macOS | Harmless system message; ignore it. |
 
 ## Assets Credits
 
