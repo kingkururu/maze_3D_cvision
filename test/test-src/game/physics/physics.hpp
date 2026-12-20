@@ -10,6 +10,8 @@
 #include <math.h>
 #include <functional> 
 #include <utility>
+#include <algorithm>
+#include <tuple>
 
 #include "../../test-assets/sprites/sprites.hpp" 
 #include "../../test-assets/tiles/tiles.hpp" 
@@ -25,28 +27,22 @@ namespace physics{
 
         template<typename SpriteType> void insert(std::unique_ptr<SpriteType>& obj) { 
             try {
-                if (nodes.empty()) { // If no child nodes exist, add the object to this node
-                    objects.push_back(obj.get());
-                    log_info("Sprite inserted into quadtree node.");
-                } else { // Check which child node the object belongs to
-                    for (auto& node : nodes) {
-                        if (node->bounds.contains(obj->returnSpritesShape().getPosition())) {
-                            node->insert(obj);
-                            log_info("Sprite inserted into child node.");
-                            return;
-                        }
-                    }
-                }
+                if (!obj) return;
+                insert(static_cast<Sprite*>(obj.get()));
+                log_info("Sprite inserted into quadtree.");
             } catch (const std::exception& e) {
                 log_error("Error during insert: " + std::string(e.what()));
             }
         }
+        void insert(Sprite* obj); // non-owning insert, used by update()
         std::vector<Sprite*> query(const sf::FloatRect& area) const;
         void subdivide();
         bool contains(const sf::FloatRect& bounds) const;
         void update(); 
 
     private:
+        void collectMovingSprites(std::vector<Sprite*>& out); // removes moving sprites from this node and its children
+
         size_t maxObjects;
         size_t maxLevels;
         size_t level;
@@ -224,12 +220,14 @@ namespace physics{
                     return func(d1.position, d1.radius, d2.position, d2.radius);
                 } else if constexpr (std::is_invocable_v<decltype(func), sf::Vector2f, sf::Vector2f, sf::Vector2f, sf::Vector2f>) {
                     return func(d1.position, d1.size, d2.position, d2.size);
-                } else if constexpr (std::is_invocable_v<decltype(func), sf::Vector2f, sf::Vector2f, float, sf::FloatRect, sf::Vector2f>) {
+                } else if constexpr (std::is_invocable_v<decltype(func), sf::Vector2f, sf::Vector2f, float, sf::FloatRect, sf::Vector2f,
+                                                                        sf::Vector2f, sf::Vector2f, float, sf::FloatRect, sf::Vector2f>) {
                     if (!cachedRaycastResult.counter) {
                         return func(d1.position, d1.direction, d1.speed, d1.bounds, d1.acceleration,
                                     d2.position, d2.direction, d2.speed, d2.bounds, d2.acceleration);
-                    } else if (timeElapsed > cachedRaycastResult.collisionTimes[counterIndex]) {
+                    } else if (counterIndex < cachedRaycastResult.collisionTimes.size() && timeElapsed > cachedRaycastResult.collisionTimes[counterIndex]) {
                         cachedRaycastResult.counter = 0;
+                        cachedRaycastResult.collisionTimes.clear();
                         return true;
                     }
                 } else if constexpr (std::is_invocable_v<decltype(func), std::shared_ptr<sf::Uint8[]>, sf::Vector2f, sf::Vector2f,

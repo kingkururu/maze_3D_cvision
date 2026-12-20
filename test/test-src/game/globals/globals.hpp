@@ -16,6 +16,14 @@
 #include <random>
 #include <stack>
 #include <unordered_set>
+#include <unordered_map>
+#include <queue>
+#include <array>
+#include <functional>
+#include <algorithm>
+#include <cstring>
+#include <cstdlib>
+#include <ctime>
 
 #include "../test-logging/log.hpp"
 
@@ -233,11 +241,12 @@ namespace FlagSystem {
         bool cv_sPressed;
         bool cv_dPressed;
 
-        FlagEvents() : wPressed(false), aPressed(false), sPressed(false), dPressed(false), bPressed(false), mPressed(false), spacePressed(false), mouseClicked(false), cv_wPressed(false), cv_aPressed(false), cv_sPressed(false), cv_dPressed(false) {}
+        FlagEvents() : gameEnd(false), wPressed(false), aPressed(false), sPressed(false), dPressed(false), bPressed(false), mPressed(false), spacePressed(false), mouseClicked(false), cv_wPressed(false), cv_aPressed(false), cv_sPressed(false), cv_dPressed(false) {}
 
         // resets every flag
         void resetFlags() {
             gameEnd = wPressed = aPressed = sPressed = dPressed = bPressed = mPressed = spacePressed = mouseClicked = false;
+            cv_allDirectionKeyReleased();
             log_info("General game flags reset complete");
         }
 
@@ -276,7 +285,6 @@ namespace FlagSystem {
         SceneEvents() : sceneEnd(false), sceneStart(false) {} 
 
         void resetFlags() {
-            log_error("failed resetting scene Flags");
             std::memset(this, 0, sizeof(*this));
             log_info("Reset sceneEvents flags");
         }
@@ -290,7 +298,6 @@ namespace FlagSystem {
         GameSceneEvents1() : sceneEnd(false), sceneStart(true), begin(false) {} 
 
         void resetFlags() {
-            log_error("failed resetting scene Flags");
             std::memset(this, 0, sizeof(*this));
             log_info("Reset GameSceneEvents1 flags");
         }

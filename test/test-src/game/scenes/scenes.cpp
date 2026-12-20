@@ -113,7 +113,6 @@ void gamePlayScene::createAssets() {
        
         tileMap1 = std::make_unique<TileMap>(tiles1.data(), Constants::TILES_NUMBER, Constants::TILEMAP_WIDTH, Constants::TILEMAP_HEIGHT, Constants::TILE_WIDTH, Constants::TILE_HEIGHT, Constants::TILEMAP_FILEPATH, Constants::TILEMAP_POSITION); 
         rays = sf::VertexArray(sf::Lines, Constants::RAYS_NUM);
-        rays = sf::VertexArray(sf::Quads, Constants::RAYS_NUM);
    
         // Music
         backgroundMusic = std::make_unique<MusicClass>(std::move(Constants::BACKGROUNDMUSIC_MUSIC), Constants::BACKGROUNDMUSIC_VOLUME);
@@ -174,11 +173,11 @@ void gamePlayScene::handleInput() {
 
 void gamePlayScene::handleMouseClick() {    
     if(FlagSystem::flagEvents.mouseClicked) {
-        if(physics::collisionHelper(button1, MetaComponents::bigViewmouseClickedPosition_f)){
+        if(button1->getVisibleState() && physics::collisionHelper(button1, MetaComponents::bigViewmouseClickedPosition_f)){
             button1->setVisibleState(false); 
             button1->setClickedBool(true);
             FlagSystem::gameScene1Flags.begin = true;
-            buttonClickSound->returnSound().play();
+            if(buttonClickSound && buttonClickSound->isLoaded()) buttonClickSound->returnSound().play();
         }
     }
 }
@@ -324,7 +323,7 @@ void gamePlayScene::drawInBigView(){
 
     int tileX = static_cast<int>((player->getSpritePos().x - Constants::TILEMAP_POSITION.x) / Constants::TILE_WIDTH);
     int tileY = static_cast<int>((player->getSpritePos().y - Constants::TILEMAP_POSITION.y) / Constants::TILE_HEIGHT);
-    int tileIndexInMap = tileY * Constants::TILEMAP_WIDTH + tileX;
+    size_t tileIndexInMap = tileY * Constants::TILEMAP_WIDTH + tileX;
 
     if(tileIndexInMap == Constants::TILEMAP_PLAYERSPAWNINDEX){ 
         drawVisibleObject(backgroundBigStart);

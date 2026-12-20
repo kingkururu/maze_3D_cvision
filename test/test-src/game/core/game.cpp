@@ -90,6 +90,6 @@ void GameManager::handleEventInput() {
 
 void GameManager::resetFlags(){
     FlagSystem::flagEvents.mouseClicked = false;
-    FlagSystem::flagEvents.cv_allDirectionKeyReleased();
+    // computer vision flags are not reset here: they hold the last gesture until vision.py reports a new one
 }
 

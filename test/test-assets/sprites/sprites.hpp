@@ -40,8 +40,8 @@ public:
     virtual sf::Vector2f getDirectionVector() const { return sf::Vector2f(); }
     virtual float getSpeed() const { return 0.0f; }
     virtual sf::Vector2f getAcceleration() const { return sf::Vector2f(); }
-    bool getMoveState() const { return false; }
-    bool isCentered() const { return false; }
+    virtual bool getMoveState() const { return false; }
+    virtual bool isCentered() const { return false; }
 
     // draws sprite using window.draw(*sprite)
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override { if (visibleState && spriteCreated) target.draw(*spriteCreated, states); }
@@ -133,7 +133,7 @@ public:
         : Sprite(position, scale, texture), speed(speed), acceleration(acceleration) {}
     ~NonStatic() override{}; 
 
-    bool getMoveState() const { return moveState; }
+    bool getMoveState() const override { return moveState; }
     void setMoveState(bool newState) { moveState = newState; }
     void changePosition(sf::Vector2f newPos) { position = newPos; }  
     void setSpeed(float newSpeed) { speed = newSpeed; } 
@@ -161,7 +161,7 @@ public:
     ~Cloud() override{}; 
 
     std::shared_ptr<sf::Uint8[]> const getBitmask(size_t index) const override;     
-    bool getMoveState() const { return true; }
+    bool getMoveState() const override { return true; }
      
 private: 
     std::weak_ptr<sf::Uint8[]> bitMask;
@@ -203,7 +203,7 @@ class Player : public NonStatic, public Animated {
     void setFallingState(bool fallState) { isFalling = fallState; } 
     void setHeadingAngle(float headingAngle);
     float getHeadingAngle() const { return headingAngle; }
-    bool isCentered() const { return true; }
+    bool isCentered() const override { return true; }
     bool getAutoNavigate() const { return autoNavigate; }
     void setAutoNavigate(bool autoNavigate) { this->autoNavigate = autoNavigate; }
 

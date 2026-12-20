@@ -11,6 +11,8 @@
 #include <SFML/Graphics.hpp>
 #include <fstream>
 #include <sstream>
+#include <string>
+#include <filesystem>
 
 #include "../../test-logging/log.hpp"
 

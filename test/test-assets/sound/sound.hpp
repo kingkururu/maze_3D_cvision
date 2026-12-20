@@ -18,6 +18,7 @@ class SoundClass{
 public:
     explicit SoundClass(std::weak_ptr<sf::SoundBuffer> soundBuffer, float volume);
     sf::Sound& returnSound() { return *sound; }
+    bool isLoaded() const { return sound != nullptr; }
     const sf::Sound& returnSound() const { return *sound; }
     ~SoundClass() = default; 
     void setVolume(float volume);

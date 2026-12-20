@@ -40,7 +40,7 @@ private:
 
 class AsyncLogger {
 public:
-    AsyncLogger() : logging_thread_(&AsyncLogger::processLogQueue, this), stop_thread_(false) {}
+    AsyncLogger() : stop_thread_(false), logging_thread_(&AsyncLogger::processLogQueue, this) {}
 
     ~AsyncLogger() {
         stop_thread_ = true;
@@ -57,7 +57,7 @@ public:
 private:
     void processLogQueue() {
         LogEntry entry;
-        while (!stop_thread_ && log_queue_.pop(entry)) {
+        while (log_queue_.pop(entry)) { // pop() returns false only once stopped and the queue is drained
             auto logger = spdlog::get(entry.level == spdlog::level::err ? "error_logger" : "info_logger");
             if (logger) {
                 if (entry.level == spdlog::level::info) {
@@ -73,9 +73,20 @@ private:
     }
 
     LogQueue log_queue_;
+    std::atomic<bool> stop_thread_; // declared before the thread so it is initialized before the thread starts
     std::thread logging_thread_;
-    std::atomic<bool> stop_thread_;
 };
+
+// RAII wrapper for managing logging lifecycle
+class LoggerManager {
+public:
+    LoggerManager() { init_logging(); } // Initialize logging on creation
+    ~LoggerManager() { cleanup_logging(); } // Cleanup logging on destruction
+};
+
+// Global instance to manage logging lifecycle
+// (defined before asyncLogger: spdlog is set up first and shut down only after the queue is drained)
+inline LoggerManager loggerManager;
 
 // Singleton instance for AsyncLogger
 inline AsyncLogger asyncLogger;
@@ -128,14 +139,5 @@ void cleanup_logging() {
     spdlog::shutdown();
 }
 
-// RAII wrapper for managing logging lifecycle
-class LoggerManager {
-public:
-    LoggerManager() { init_logging(); } // Initialize logging on creation
-    ~LoggerManager() { cleanup_logging(); } // Cleanup logging on destruction
-};
-
-// Global instance to manage logging lifecycle
-inline LoggerManager loggerManager;
 
 #endif // ENABLE_LOGGING

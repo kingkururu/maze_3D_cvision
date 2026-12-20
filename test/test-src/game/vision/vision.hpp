@@ -1,4 +1,9 @@
+#pragma once
+
 #include <iostream>
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
 #include <cstdio>
 #include <memory>
 #include <stdexcept>
