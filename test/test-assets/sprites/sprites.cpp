@@ -140,8 +140,8 @@ void Background::updateBackground(float speed, SpriteComponents::Direction prima
 sf::FloatRect Background::getViewBounds(sf::Sprite& spriteNum) const {
     return {
         spriteNum.getGlobalBounds().left, 
-        spriteNum.getGlobalBounds().width, 
         spriteNum.getGlobalBounds().top, 
+        spriteNum.getGlobalBounds().width, 
         spriteNum.getGlobalBounds().height
     }; 
 }
@@ -166,7 +166,7 @@ void Background::draw(sf::RenderTarget& target, sf::RenderStates states) const {
 // sets cut-out rect for sprite animation 
 void Animated::setRects(int animNum){
     try {
-        if (animNum < 0 || animNum > indexMax) {
+        if (animNum < 0 || animNum >= indexMax || animNum >= static_cast<int>(animationRects.size())) {
             throw std::out_of_range("Animation index out of range.");
         }
         spriteCreated->setTextureRect(animationRects[animNum]);    
@@ -197,8 +197,8 @@ void Animated::changeAnimation() {
 
 float Animated::getRadius() const {
     if (!spriteCreated) {
-        return 0.0f;  
         log_warning("\tUnable to get sprite's radius because sprite doesn't exist"); 
+        return 0.0f;  
     }
     sf::IntRect rect = getRects();  // Retrieve the sf::IntRect for the sprite
     
@@ -300,7 +300,7 @@ void Player::changeAnimation() {
                 // Update animation index based on 'A' key press
                 if (FlagSystem::flagEvents.aPressed) {
                     prevTurnBool = false;
-                    currentIndex = 6 + (currentIndex - 6 + 1) % 6; // Range 6 to 11
+                    currentIndex = (currentIndex < 6) ? 6 : 6 + (currentIndex - 6 + 1) % 6; // Range 6 to 11
                 } else {
                     prevTurnBool = true;
                     currentIndex = (currentIndex + 1) % 6; // Range 0 to 5
@@ -320,14 +320,14 @@ void Player::changeAnimation() {
 
 void Player::setHeadingAngle(float headingAngle){
     this->headingAngle = headingAngle;
-    float angleRad = headingAngle * (3.14f / 180.f);
+    float angleRad = headingAngle * (3.14159f / 180.f);
     directionVector.x = std::cos(angleRad);
     directionVector.y = std::sin(angleRad);
 }
 
 // calculates obstacle's direction vector when bullet is made 
 void Obstacle::setDirectionVector(float angle) {
-    float angleRad = angle * (3.14f / 180.f);
+    float angleRad = angle * (3.14159f / 180.f);
     directionVector.x = std::cos(angleRad);
     directionVector.y = std::sin(angleRad);
     log_info("Obstacle direction vector set based on angle " + std::to_string(angle));

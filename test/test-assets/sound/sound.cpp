@@ -21,7 +21,7 @@ SoundClass::SoundClass(std::weak_ptr<sf::SoundBuffer> soundBuffer, float volume)
 
     } catch (const std::exception& e) {
         log_error(e.what());  // Use spdlog to log the error
-        soundBuffer.reset();
+        this->soundBuffer.reset();
         sound.reset(); 
     }
 }

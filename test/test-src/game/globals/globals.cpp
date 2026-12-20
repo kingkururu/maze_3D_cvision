@@ -78,8 +78,8 @@ namespace Constants {
         std::srand(static_cast<unsigned int>(std::time(nullptr))); 
 
         readFromYaml(std::filesystem::path("test/test-src/game/globals/config.yaml"));
-        writeRandomTileMap(std::filesystem::path("test/test-assets/tiles/tilemap.txt"), DFSmazeGenerator);
-        generateTilePathInstruction(std::filesystem::path("test/test-assets/tiles/tilemap.txt"), AstarPathInstructionGenerator);
+        writeRandomTileMap(TILEMAP_FILEPATH, DFSmazeGenerator);
+        generateTilePathInstruction(TILEMAP_FILEPATH, AstarPathInstructionGenerator);
 
         loadAssets();
         makeRectsAndBitmasks(); 
@@ -190,7 +190,7 @@ namespace Constants {
             TILE_ENDINGINDEX = config["tiles"]["ending_index"].as<unsigned short>();
             TILE_WALKABLEINDEX = config["tiles"]["walkable_index"].as<unsigned short>();
             TILE_WALLINDEX = config["tiles"]["wall_index"].as<unsigned short>();
-            for (unsigned short i = 0; i < TILES_NUM; ++i) {
+            for (unsigned short i = 0; i < TILES_NUM && i < TILES_NUMBER; ++i) {
                 if (i == TILE_STARTINGINDEX || i == TILE_ENDINGINDEX || i == TILE_WALKABLEINDEX ){ 
                     TILES_BOOLS[i] = true;
                 } else { 
@@ -364,7 +364,7 @@ namespace Constants {
                 int my = y + dy / 2;
     
                 // Check if within bounds and unvisited
-                if (nx > 0 && ny > 0 && nx < TILEMAP_WIDTH - 1 && ny < TILEMAP_HEIGHT - 1 && tileMap[ny][nx] == wallTileIndex) {
+                if (nx > 0 && ny > 0 && nx < static_cast<int>(TILEMAP_WIDTH) - 1 && ny < static_cast<int>(TILEMAP_HEIGHT) - 1 && tileMap[ny][nx] == wallTileIndex) {
                     tileMap[my][mx] = walkableTileIndex; // Remove wall between
                     tileMap[ny][nx] = walkableTileIndex; // Mark new cell as visited
                     cellStack.push({nx, ny});
@@ -377,8 +377,8 @@ namespace Constants {
         tileMap[TILEMAP_HEIGHT - 2][TILEMAP_WIDTH - 2] = endingTileIndex;
     
         // Write the map to file
-        for (int y = 0; y < TILEMAP_HEIGHT; ++y) {
-            for (int x = 0; x < TILEMAP_WIDTH; ++x) {
+        for (size_t y = 0; y < TILEMAP_HEIGHT; ++y) {
+            for (size_t x = 0; x < TILEMAP_WIDTH; ++x) {
                 file << tileMap[y][x] << " ";
             }
             file << std::endl;
@@ -395,6 +395,7 @@ namespace Constants {
         std::vector<std::pair<int, int>> frontier;
         std::random_device rd;
         std::mt19937 rng(rd());
+        std::vector<std::vector<bool>> inFrontier(TILEMAP_HEIGHT, std::vector<bool>(TILEMAP_WIDTH, false));
     
         // Start position (inside the maze, must be odd)
         int startX = 1;
@@ -403,8 +404,8 @@ namespace Constants {
         
         // Lambda function to add frontier walls
         auto addFrontier = [&](int x, int y) {
-            if (x > 0 && y > 0 && x < TILEMAP_WIDTH - 1 && y < TILEMAP_HEIGHT - 1 && tileMap[y][x] == wallTileIndex) {
-                tileMap[y][x] = 2; // Mark as frontier
+            if (x > 0 && y > 0 && x < static_cast<int>(TILEMAP_WIDTH) - 1 && y < static_cast<int>(TILEMAP_HEIGHT) - 1 && tileMap[y][x] == wallTileIndex && !inFrontier[y][x]) {
+                inFrontier[y][x] = true; // Mark as frontier
                 frontier.emplace_back(x, y);
             }
         };
@@ -423,9 +424,9 @@ namespace Constants {
             // Check neighbors (only odd-indexed tiles are valid paths)
             std::vector<std::pair<int, int>> neighbors;
             if (y >= 2 && tileMap[y - 2][x] == walkableTileIndex) neighbors.emplace_back(x, y - 2);
-            if (y < TILEMAP_HEIGHT - 2 && tileMap[y + 2][x] == walkableTileIndex) neighbors.emplace_back(x, y + 2);
+            if (y + 2 < static_cast<int>(TILEMAP_HEIGHT) && tileMap[y + 2][x] == walkableTileIndex) neighbors.emplace_back(x, y + 2);
             if (x >= 2 && tileMap[y][x - 2] == walkableTileIndex) neighbors.emplace_back(x - 2, y);
-            if (x < TILEMAP_WIDTH - 2 && tileMap[y][x + 2] == walkableTileIndex) neighbors.emplace_back(x + 2, y);
+            if (x + 2 < static_cast<int>(TILEMAP_WIDTH) && tileMap[y][x + 2] == walkableTileIndex) neighbors.emplace_back(x + 2, y);
             
             if (!neighbors.empty()) {
                 std::shuffle(neighbors.begin(), neighbors.end(), rng);
@@ -446,8 +447,8 @@ namespace Constants {
         tileMap[TILEMAP_HEIGHT - 2][TILEMAP_WIDTH - 2] = endingTileIndex;
     
         // Write the map to file
-        for (int y = 0; y < TILEMAP_HEIGHT; ++y) {
-            for (int x = 0; x < TILEMAP_WIDTH; ++x) {
+        for (size_t y = 0; y < TILEMAP_HEIGHT; ++y) {
+            for (size_t x = 0; x < TILEMAP_WIDTH; ++x) {
                 file << tileMap[y][x] << " ";
             }
             file << std::endl;
@@ -629,7 +630,7 @@ namespace Constants {
         std::shared_ptr<sf::Uint8[]> bitmask(new sf::Uint8[bitmaskSize](), std::default_delete<sf::Uint8[]>());
 
         // Start processing only the last selected rows of the rectangle
-        unsigned int startRow = (height >= rows) ? height - rows : 0;
+        unsigned int startRow = (rows > 0 && height >= static_cast<unsigned int>(rows)) ? height - rows : 0;
 
         for (unsigned int y = startRow; y < height; ++y) {
             for (unsigned int x = 0; x < width; ++x) {
@@ -655,7 +656,7 @@ namespace Constants {
             for (unsigned int x = 0; x < width; ++x) {
                 unsigned int bitIndex = y * width + x;
                 unsigned int byteIndex = bitIndex / 8;
-                int bitPosition = 7 - (bitIndex % 8); // High bit to low bit order
+                int bitPosition = bitIndex % 8; // same bit order as createBitmask
 
                 if (bitmask[byteIndex] & (1 << bitPosition)) {
                     bitmaskStream << '1';

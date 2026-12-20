@@ -92,28 +92,36 @@ namespace physics {
         }
     }
 
+    void Quadtree::insert(Sprite* obj) {
+        if (!obj) return;
+        for (auto& node : nodes) { // Check which child node the object belongs to
+            if (node->bounds.contains(obj->returnSpritesShape().getPosition())) {
+                node->insert(obj);
+                return;
+            }
+        }
+        objects.push_back(obj); // no children, or no child contains it: keep it in this node
+    }
+
+    void Quadtree::collectMovingSprites(std::vector<Sprite*>& out) {
+        for (auto it = objects.begin(); it != objects.end(); ) {
+            if ((*it)->getMoveState()) {
+                out.push_back(*it);
+                it = objects.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        for (auto& node : nodes) node->collectMovingSprites(out);
+    }
+
     void Quadtree::update() {
         try {
-            for (auto& sprite : objects) {
-              //  log_info("Updating quadtree at level " + std::to_string(level));
-
-                if (sprite->getMoveState()) {
-                    // Check which node the sprite was in
-                    for (auto& node : nodes) {
-                        if (node->contains(sprite->returnSpritesShape().getGlobalBounds())) {
-                            // Remove sprite from the old node
-                            node->objects.erase(std::remove(node->objects.begin(), node->objects.end(), sprite), node->objects.end());
-                            log_info("Sprite removed from old node at level " + std::to_string(node->level));
-                            break;
-                        }
-                    }
-
-                    // Insert the sprite back into the quadtree
-                    std::unique_ptr<Sprite> spritePtr(sprite);
-                    insert(spritePtr);
-                    log_info("Sprite updated and inserted into quadtree at level " + std::to_string(level));
-                }
-            }
+            // Take moving sprites out of the tree, then re-insert them where they belong now.
+            // The tree does not own the sprites, so only raw (non-owning) pointers are used here.
+            std::vector<Sprite*> movingSprites;
+            collectMovingSprites(movingSprites);
+            for (auto* sprite : movingSprites) insert(sprite);
         } catch (const std::exception& e) {
             log_error("Error during update at level " + std::to_string(level) + ": " + std::string(e.what()));
         }
@@ -177,6 +185,8 @@ namespace physics {
 
     sf::Vector2f jumpToSurface(float& elapsedTime, float speed, sf::Vector2f originalPos, sf::Vector2f acceleration){
         static sf::Vector2f startPos = originalPos; // Save the start position
+        static bool jumping = false;
+        if (!jumping) { startPos = originalPos; jumping = true; } // new jump starts from the current position
         float jumpDuration = 0.4f; 
 
         // If elapsedTime is within jump duration
@@ -194,6 +204,7 @@ namespace physics {
         } else {
             elapsedTime = 0.0f;
             originalPos.y = startPos.y; // Reset to the initial position
+            jumping = false;
             // log_info("Jump done, "+ std::to_string(originalPos.x) + ", " + std::to_string(originalPos.y));
         }
         return originalPos;
@@ -248,9 +259,12 @@ namespace physics {
             if (it == tilePathInstruction.end()) {
                 // Find the closest index in tilePathInstruction
                 auto closestIt = std::min_element(tilePathInstruction.begin(), tilePathInstruction.end(),
-                    [currentTileIndex](size_t a, size_t b) {
-                        return std::abs(static_cast<int>(a) - static_cast<int>(currentTileIndex)) <
-                            std::abs(static_cast<int>(b) - static_cast<int>(currentTileIndex));
+                    [currentTile, &tileMap](size_t a, size_t b) {
+                        int width = static_cast<int>(tileMap->getTileMapWidth());
+                        auto dist = [&](size_t index) {
+                            return std::abs(static_cast<int>(index) % width - currentTile.x) + std::abs(static_cast<int>(index) / width - currentTile.y);
+                        };
+                        return dist(a) < dist(b);
                     });
 
                 it = closestIt; // Use closestIt directly, no need to find it again
@@ -350,10 +364,10 @@ namespace physics {
                 rayY += dirY * stepSize;
                 rayDistance += stepSize;
 
-                int tileX = static_cast<int>(rayX) / tileMap->getTileWidth();
-                int tileY = static_cast<int>(rayY) / tileMap->getTileHeight();
+                int tileX = static_cast<int>(std::floor((rayX - tileMap->getTileMapPosition().x) / tileMap->getTileWidth()));
+                int tileY = static_cast<int>(std::floor((rayY - tileMap->getTileMapPosition().y) / tileMap->getTileHeight()));
 
-                if (tileX < 0 || tileY < 0 || tileX >= tileMap->getTileMapWidth() || tileY >= tileMap->getTileMapHeight()) break; // Exit if ray goes out of bounds
+                if (tileX < 0 || tileY < 0 || tileX >= static_cast<int>(tileMap->getTileMapWidth()) || tileY >= static_cast<int>(tileMap->getTileMapHeight())) break; // Exit if ray goes out of bounds
             
                 // Store raycasting lines for debugging (2D representation)
                 lines[2 * i].position = sf::Vector2f(startX, startY);
@@ -414,7 +428,6 @@ namespace physics {
     bool raycastPreCollision(const sf::Vector2f obj1position, const sf::Vector2f obj1direction, float obj1Speed, const sf::FloatRect obj1Bounds, sf::Vector2f obj1Acceleration, 
                                 const sf::Vector2f obj2position, const sf::Vector2f obj2direction, float obj2Speed, const sf::FloatRect obj2Bounds, sf::Vector2f obj2Acceleration) { // 2d collision pre check
             
-        ++cachedRaycastResult.counter;
         std::cout << "calculating raycast collision time" << std::endl; 
 
         // Calculate the initial relative velocity (obj1 velocity minus obj2 velocity)
@@ -470,7 +483,8 @@ namespace physics {
             float time2 = (-b + sqrtDiscriminant) / (2.0f * a);
 
             // Choose the smallest positive time
-            timeToClosestApproach = std::min(time1, time2);
+            if (time1 >= 0 && time2 >= 0) timeToClosestApproach = std::min(time1, time2);
+            else timeToClosestApproach = std::max(time1, time2);
             
             if (timeToClosestApproach < 0) {
                 std::cout << "Closest approach is in the past." << std::endl;
@@ -480,6 +494,7 @@ namespace physics {
 
         // Store the calculated time of closest approach
         cachedRaycastResult.collisionTimes.emplace_back(timeToClosestApproach);
+        ++cachedRaycastResult.counter;
 
         // Log the calculated time for debugging
         std::cout << "Calculated Time to Closest Approach: " << timeToClosestApproach << std::endl;
@@ -502,8 +517,15 @@ namespace physics {
                                 const std::shared_ptr<sf::Uint8[]>& bitmask2, const sf::Vector2f& position2, const sf::Vector2f& size2) {
 
         // Helper function to get the pixel index in the bitmask
-        auto getPixelIndex = [](const sf::Vector2f& size, int x, int y) -> int {
-            return (y * static_cast<int>(size.x) + x) * 4; // Each pixel has 4 bytes (RGBA)
+        if (!bitmask1 || !bitmask2) return false;
+
+        // Helper function to read one pixel bit from a bitmask (1 bit per pixel, same layout as Constants::createBitmask)
+        auto isPixelSet = [](const std::shared_ptr<sf::Uint8[]>& bitmask, const sf::Vector2f& size, int x, int y) -> bool {
+            int width = static_cast<int>(size.x);
+            int height = static_cast<int>(size.y);
+            if (x < 0 || y < 0 || x >= width || y >= height) return false;
+            unsigned int bitIndex = static_cast<unsigned int>(y * width + x);
+            return (bitmask[bitIndex / 8] >> (bitIndex % 8)) & 1;
         };
 
         // Calculate the overlapping area between the two objects
@@ -524,12 +546,8 @@ namespace physics {
                 int x2 = x - static_cast<int>(position2.x);
                 int y2 = y - static_cast<int>(position2.y);
 
-                // Get the index of the pixel in each bitmask
-                int index1 = getPixelIndex(size1, x1, y1);
-                int index2 = getPixelIndex(size2, x2, y2);
-
                 // Check if the pixels' values are non-zero (i.e., not transparent)
-                if (bitmask1[index1] == 1 && bitmask2[index2] == 1) {
+                if (isPixelSet(bitmask1, size1, x1, y1) && isPixelSet(bitmask2, size2, x2, y2)) {
                     return true; // Collision detected
                 }
             }
@@ -543,8 +561,15 @@ namespace physics {
         float angle1, float angle2) {
 
         // Helper function to get the pixel index in the bitmask
-        auto getPixelIndex = [](const sf::Vector2f& size, int x, int y) -> int {
-            return (y * static_cast<int>(size.x) + x) * 4; // Each pixel has 4 bytes (RGBA)
+        if (!bitmask1 || !bitmask2) return false;
+
+        // Helper function to read one pixel bit from a bitmask (1 bit per pixel, same layout as Constants::createBitmask)
+        auto isPixelSet = [](const std::shared_ptr<sf::Uint8[]>& bitmask, const sf::Vector2f& size, int x, int y) -> bool {
+            int width = static_cast<int>(size.x);
+            int height = static_cast<int>(size.y);
+            if (x < 0 || y < 0 || x >= width || y >= height) return false;
+            unsigned int bitIndex = static_cast<unsigned int>(y * width + x);
+            return (bitmask[bitIndex / 8] >> (bitIndex % 8)) & 1;
         };
 
         // Calculate the overlapping area between the two objects
@@ -578,12 +603,9 @@ namespace physics {
                 auto rotated1 = rotatePoint(x1, y1, -angle1);
                 auto rotated2 = rotatePoint(x2, y2, -angle2);
 
-                // Get the index of the pixel in each bitmask
-                int index1 = getPixelIndex(size1, static_cast<int>(rotated1.x), static_cast<int>(rotated1.y));
-                int index2 = getPixelIndex(size2, static_cast<int>(rotated2.x), static_cast<int>(rotated2.y));
-
                 // Check if the pixels' values are non-zero (i.e., not transparent)
-                if (bitmask1[index1] == 1 && bitmask2[index2] == 1) {
+                if (isPixelSet(bitmask1, size1, static_cast<int>(rotated1.x), static_cast<int>(rotated1.y)) &&
+                    isPixelSet(bitmask2, size2, static_cast<int>(rotated2.x), static_cast<int>(rotated2.y))) {
                     return true; // Collision detected
                 }
             }

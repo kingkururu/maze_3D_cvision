@@ -2,7 +2,7 @@ import cv2
 import mediapipe as mp
 import math
 import sys
-from enum import Enum, auto
+from enum import Enum
 
 class Direction(Enum):
     FORWARD = 1
@@ -27,6 +27,11 @@ hand_tracker = mp_hands.Hands(
 )
 
 cap = cv2.VideoCapture(0)
+
+# create and place the preview window once (re-creating it every frame prevents moving it)
+window_name = 'Webcam Feed'
+cv2.namedWindow(window_name, cv2.WINDOW_AUTOSIZE)
+cv2.moveWindow(window_name, 100, 100)
 
 while cap.isOpened():
     success, frame = cap.read()
@@ -99,30 +104,26 @@ while cap.isOpened():
     else:
         currDir = Direction.NONE
         
-    window_name = 'Webcam Feed'
-    cv2.namedWindow(window_name, cv2.WINDOW_AUTOSIZE)
-    cv2.moveWindow(window_name, 100, 100)
     small_frame = cv2.resize(frame, (512, 320))
     cv2.putText(small_frame, 'Do a thumbs up to move!', (90, 255), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
     
     cv2.imshow(window_name, small_frame)
 
     # Replace your sys.exit() logic with this:
-    if currDir == Direction.FORWARD:
-        print(1, flush=True)
-    elif currDir == Direction.BACKWARD:
-        print(2, flush=True)
-    elif currDir == Direction.LEFT:
-        print(3, flush=True)
-    elif currDir == Direction.RIGHT:
-        print(4, flush=True)
-    elif currDir == Direction.NONE:
-        print(5, flush=True)
-
     try:
+        if currDir == Direction.FORWARD:
+            print(1, flush=True)
+        elif currDir == Direction.BACKWARD:
+            print(2, flush=True)
+        elif currDir == Direction.LEFT:
+            print(3, flush=True)
+        elif currDir == Direction.RIGHT:
+            print(4, flush=True)
+        elif currDir == Direction.NONE:
+            print(5, flush=True)
         sys.stdout.flush()
-    except BrokenPipeError:
-        sys.exit(0)
+    except BrokenPipeError:  # the game closed the pipe
+        break
 
     if cv2.waitKey(1) & 0xFF == ord('q'): # quit on q
         break

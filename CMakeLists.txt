@@ -84,14 +84,6 @@ add_custom_command(TARGET run POST_BUILD
     COMMENT "Copying config and Python script to build directory..."
 )
 
-# NEW: Copy your python file to the build directory so the C++ app can find it
-add_custom_command(TARGET run POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_CURRENT_SOURCE_DIR}/test/test-src/game/vision/vision.py 
-        $<TARGET_FILE_DIR:run>/vision.py
-    COMMENT "Copying Python script to build directory..."
-)
-
 # This copies 'test' folder into the 'build' folder
 add_custom_command(TARGET run POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
