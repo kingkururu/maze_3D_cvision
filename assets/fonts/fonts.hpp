@@ -11,7 +11,7 @@
 #include <iostream> 
 #include <stdexcept>
 
-#include "../../test-logging/log.hpp"
+#include "../../logging/log.hpp"
 
 
 class TextClass : public sf::Drawable {

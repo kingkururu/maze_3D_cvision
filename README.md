@@ -28,82 +28,91 @@ A 3D maze game built with C++ and SFML, featuring Computer Vision gesture-based 
 - **S/thumbs down**: Move backward  
 - **A/thumbs up left**: Rotate camera left / turn player left
 - **D/thumbs up right**: Rotate camera right / turn player right
+- **M** (hold): Show the full maze map
+- **Navigate Maze button** (click): Let A* walk the player to the goal
+- **Q** in the webcam window: Stop gesture tracking
   
 ## Project Structure
 
 ```
-/maze_3D
+/maze_3D_cvision
 │
 ├── src/                      # Source files
 │   ├── main.cpp              # Main entry point of the game
 │   └── game/                 # Core engine functionalities
-│       ├── globals/          # Constants and flags
+│       ├── globals/          # Constants, flags and config.yaml (game settings)
 │       ├── core/             # Game loop and state management
-│       ├── physics/          # Physics and collision detection
+│       ├── physics/          # Physics, collision detection, raycasting, A* navigation
 │       ├── camera/           # Window and view management
 │       ├── utils/            # Utility functions
-│       ├── vision/           # hand gesture recognition 
+│       ├── vision/           # Hand gesture recognition (vision.py)
 │       └── scenes/           # Scene management
 │
 ├── assets/                   # Game assets
 │   ├── fonts/                # Text files and sources
-│   ├── sound/                # Sound effects
+│   ├── sound/                # Sound effects and music
 │   ├── tiles/                # Tiles and tilemaps
 │   └── sprites/              # Sprite images
 │
-├── libs/                      # External libraries
-│   └── logging/               # Logging system
+├── logging/                  # Logging system
 │
-├── Makefile                   # Build instructions
-└── README.md                  # Project documentation
+├── CMakeLists.txt            # Build instructions
+└── README.md                 # Project documentation
 ```
 ### Prerequisites
-- **Compiler**: Requires clang++ (or g++) with C++17 support
-- **SFML**: Simple and Fast Multimedia Library for graphics
-- **Custom Game Framework**: Built on top of the SFML Game Framework
+- **Compiler**: clang++ or g++ with C++17 support
+- **CMake** 3.10 or newer
+- **SFML 2.6**, **yaml-cpp**, **spdlog**, **fmt**
+- **Python 3.12** with **MediaPipe** and **OpenCV** (only needed for gesture control; the game still runs with the keyboard without it)
 
 ## Building & Running
 
-### Installation
+### 1. Clone the repository
+```bash
+git clone https://github.com/kingkururu/maze_3D_cvision
+cd maze_3D_cvision
+```
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/kingkururu/maze_3D_cvision
-   cd maze_3D_cvision (location will be different)
-   ```
+### 2. Install dependencies
 
-2. **Build and run the Project**:
-   ```bash
+macOS (Homebrew):
+```bash
+brew update
+brew install cmake python@3.12 sfml@2 yaml-cpp fmt spdlog
+```
 
-   # Update Homebrew first
-    brew update
-   
-    # Install Python 3.12 and C++ dependencies
-    brew install python@3.12 sfml@2 yaml-cpp fmt spdlog
+Ubuntu / Debian:
+```bash
+sudo apt install cmake g++ libsfml-dev libyaml-cpp-dev libspdlog-dev libfmt-dev python3-dev python3-venv
+```
 
-    # 1. Create and activate the virtual environment using Python 3.12
-    python3.12 -m venv .venv
-    source .venv/bin/activate
-    
-    # 2. Install MediaPipe inside the environment
-    pip install mediapipe==0.10.15
-    
-    # 3. Create build directory
-    mkdir -p build && cd build
-    
-    # 4. Run CMake
-    # We add the sfml@2 path specifically because versioned brew installs are not always found in the default /opt/homebrew/lib path.
-    cmake -DCMAKE_PREFIX_PATH="/opt/homebrew/opt/sfml@2;/opt/homebrew" ..
-    
-    # 5. Compile and Run
-    make
-    ./run
-   ```
+### 3. Set up Python for gesture control (in the repository root)
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install mediapipe==0.10.15
+```
 
-3. **How to Clean the Build**:
-   ```bash
-   make clean
-   ```
+### 4. Build
+```bash
+mkdir -p build && cd build
+# macOS: sfml@2 is keg-only, so point CMake at it
+cmake -DCMAKE_PREFIX_PATH="/opt/homebrew/opt/sfml@2;/opt/homebrew" ..
+# Linux: just run "cmake .."
+make
+```
+
+### 5. Run (from inside the build folder)
+```bash
+./run
+```
+The build copies `config/`, `assets/` and `vision.py` next to the `run` executable, so always start it from `build/`.
+The game finds the `.venv` in the repository root automatically. Logs are written to `build/logging/loggingFiles/`.
+
+### Clean the build
+```bash
+make clean        # or delete the build folder: rm -rf build
+```
 
 ## Assets Credits
 

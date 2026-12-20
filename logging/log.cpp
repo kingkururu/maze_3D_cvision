@@ -106,8 +106,8 @@ void log_error(const std::string& message) {
 
 // Logging initialization and cleanup
 void init_logging() {
-    std::string info_log_file = "test/test-logging/loggingFiles/info.txt";
-    std::string error_log_file = "test/test-logging/loggingFiles/errors.txt";
+    std::string info_log_file = "logging/loggingFiles/info.txt";
+    std::string error_log_file = "logging/loggingFiles/errors.txt";
 
     auto info_console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
     auto error_console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();

@@ -42,7 +42,7 @@ sprites:
       y: 0.2 # for 2d space 
     index_max: 12 # number of total images for animation 
     animation_rows: 2 # number of rows for animation 
-    path: "test/test-assets/sprites/png/Player.png"
+    path: "assets/sprites/png/Player.png"
     position:
       x: 48.0 # pixels 
       y: 48.0 # pixels 
@@ -52,7 +52,7 @@ sprites:
   button1:
     index_max: 3 # number of total images for animation 
     animation_rows: 1 # number of rows for animation 
-    path: "test/test-assets/sprites/png/button1.png"
+    path: "assets/sprites/png/button1.png"
     position:
       x: 500.0 # pixels 
       y: 110.0 # pixels 
@@ -66,7 +66,7 @@ sprites:
       y: 2.0
     index_max: 6 # number of total images for animation 
     animation_rows: 1 # number of rows for animation 
-    path: "test/test-assets/sprites/png/bullet.png"
+    path: "assets/sprites/png/bullet.png"
     position:
       x: 78.0 # pixels 
       y: 15.0 # pixels 
@@ -74,7 +74,7 @@ sprites:
       x: 1.0
       y: 1.0
   frame: 
-    path: "test/test-assets/sprites/png/frame.png"
+    path: "assets/sprites/png/frame.png"
     position:
       x: 0.0 # pixels 
       y: 0.0 # pixels 
@@ -82,7 +82,7 @@ sprites:
       x: 1.0
       y: 1.0
   background_big:
-    path: "test/test-assets/sprites/png/background_big.png" 
+    path: "assets/sprites/png/background_big.png" 
     position:
       x: 0.0 # pixels 
       y: 0.0 # pixels
@@ -90,7 +90,7 @@ sprites:
       x: 1.0
       y: 1.0
   background_big_final:
-    path: "test/test-assets/sprites/png/background_big_final.png" 
+    path: "assets/sprites/png/background_big_final.png" 
     position:
       x: 0.0 # pixels 
       y: 0.0 # pixels
@@ -98,7 +98,7 @@ sprites:
       x: 1.0
       y: 1.0
   background_big_start:
-    path: "test/test-assets/sprites/png/background_big_start.png" 
+    path: "assets/sprites/png/background_big_start.png" 
     position:
       x: 0.0 # pixels 
       y: 0.0 # pixels
@@ -108,7 +108,7 @@ sprites:
   
 # Tile settings
 tiles:
-  path: "test/test-assets/tiles/png/tilemap3.png"
+  path: "assets/tiles/png/tilemap3.png"
   rows: 6 # number of tiles in rows in tile map
   columns: 10 # number of tiles in columns in tile map
   number: 60 # total number of tiles 
@@ -130,14 +130,14 @@ tilemap:
   width: 19 # number of grids in a row 
   height: 13 # number of grids in a column 
   boundary_offset: 0 
-  filepath: "test/test-assets/tiles/tilemap.txt"
+  filepath: "assets/tiles/tilemap.txt"
   playerspawn_index: 20 # player spawn index of tile from tile texture
   goal_index: 226 # goal index of tile from tile map
 
 # Text settings
 text:
   size: 20 # pixels 
-  font_path: "test/test-assets/fonts/ttf/font1.ttf"
+  font_path: "assets/fonts/ttf/font1.ttf"
   message: "Press WASD to move and M to see map" # actual content in the text
   position:
     x: 100.0 # pixels 
@@ -145,7 +145,7 @@ text:
   color: "YELLOW" # sf::Color 
 ending_text:
   size: 20 # pixels 
-  font_path: "test/test-assets/fonts/ttf/font1.ttf"
+  font_path: "assets/fonts/ttf/font1.ttf"
   message: "Reached goal!" # actual content in the text
   position:
     x: 260.0 # pixels 
@@ -153,7 +153,7 @@ ending_text:
   color: "RED" # sf::Color
 score_text:
   size: 20 # pixels 
-  font_path: "test/test-assets/fonts/ttf/font1.ttf"
+  font_path: "assets/fonts/ttf/font1.ttf"
   message: "Time elapsed since start: " # actual content in the text
   position:
     x: 100.0 # pixels 
@@ -163,7 +163,7 @@ score_text:
 # Music settings
 music:
   background_music:
-    path: "test/test-assets/sound/mp3/music1.mp3"
+    path: "assets/sound/mp3/music1.mp3"
     volume: 50.0 # percent
     ending_volume: 20.0 # percent
     loop: true
@@ -171,6 +171,6 @@ music:
 # Sound settings
 sound:
   button_click: 
-    path: "test/test-assets/sound/wav/button.wav"
+    path: "assets/sound/wav/button.wav"
     volume: 90.0 # percent
  

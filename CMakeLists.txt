@@ -17,47 +17,44 @@ find_package(Python3 COMPONENTS Development Interpreter REQUIRED)
 
 # 2. --- Source Files ---
 set(RUN_SOURCES
-    test/test-src/testMain.cpp
-    test/test-src/game/globals/globals.cpp
-    test/test-src/game/core/game.cpp
-    test/test-src/game/physics/physics.cpp
-    test/test-src/game/camera/window.cpp
-    test/test-src/game/utils/utils.cpp
-    test/test-src/game/scenes/scenes.cpp
-    test/test-src/game/vision/vision.cpp
-    test/test-assets/sprites/sprites.cpp
-    test/test-assets/fonts/fonts.cpp
-    test/test-assets/sound/sound.cpp
-    test/test-assets/tiles/tiles.cpp
-    test/test-logging/log.cpp
+    src/main.cpp
+    src/game/globals/globals.cpp
+    src/game/core/game.cpp
+    src/game/physics/physics.cpp
+    src/game/camera/window.cpp
+    src/game/utils/utils.cpp
+    src/game/scenes/scenes.cpp
+    src/game/vision/vision.cpp
+    assets/sprites/sprites.cpp
+    assets/fonts/fonts.cpp
+    assets/sound/sound.cpp
+    assets/tiles/tiles.cpp
+    logging/log.cpp
 )
 
 # 3. --- Executable Target ---
 add_executable(run ${RUN_SOURCES})
 
-# 4. --- Preprocessor Definitions ---
-target_compile_definitions(run PRIVATE TESTING)
-
-# 5. --- Include Directories ---
+# 4. --- Include Directories ---
 target_include_directories(run PRIVATE
-    ./test/test-src
-    ./test/test-src/game/core
-    ./test/test-src/game/camera
-    ./test/test-src/game/globals
-    ./test/test-src/game/physics
-    ./test/test-src/game/scenes
-    ./test/test-src/game/utils
-    ./test/test-src/game/vision
-    ./test/test-assets
-    ./test/test-assets/fonts
-    ./test/test-assets/sound
-    ./test/test-assets/tiles
-    ./test/test-assets/sprites
-    ./test/test-logging
+    ./src
+    ./src/game/core
+    ./src/game/camera
+    ./src/game/globals
+    ./src/game/physics
+    ./src/game/scenes
+    ./src/game/utils
+    ./src/game/vision
+    ./assets
+    ./assets/fonts
+    ./assets/sound
+    ./assets/tiles
+    ./assets/sprites
+    ./logging
     ${Python3_INCLUDE_DIRS} # Added Python headers
 )
 
-# 6. --- Link Libraries ---
+# 5. --- Link Libraries ---
 target_link_libraries(run PRIVATE
     sfml-graphics
     sfml-window
@@ -69,25 +66,25 @@ target_link_libraries(run PRIVATE
     Python3::Python # Added Python library
 )
 
-# 7. --- Copy Config & Python Files ---
+# 6. --- Copy Config & Python Files ---
 add_custom_command(TARGET run POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:run>/config
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_CURRENT_SOURCE_DIR}/test/test-src/game/globals/config.yaml
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/game/globals/config.yaml
         $<TARGET_FILE_DIR:run>/config/config.yaml
-    
-    # UPDATE THIS LINE BELOW:
+
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_CURRENT_SOURCE_DIR}/test/test-src/game/vision/vision.py 
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/game/vision/vision.py 
         $<TARGET_FILE_DIR:run>/vision.py
         
     COMMENT "Copying config and Python script to build directory..."
 )
 
-# This copies 'test' folder into the 'build' folder
+# Copy the game assets into the build folder and create the folder for log files
 add_custom_command(TARGET run POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/test
-        $<TARGET_FILE_DIR:run>/test
+        ${CMAKE_CURRENT_SOURCE_DIR}/assets
+        $<TARGET_FILE_DIR:run>/assets
+    COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:run>/logging/loggingFiles
     COMMENT "Syncing assets to build directory..."
 )

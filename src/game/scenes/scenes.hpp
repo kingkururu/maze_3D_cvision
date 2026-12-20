@@ -8,8 +8,8 @@
 #include <memory>
 #include <array>
 
-#include "../test-assets/sound/sound.hpp"      
-#include "../test-assets/fonts/fonts.hpp"      
+#include "../assets/sound/sound.hpp"      
+#include "../assets/fonts/fonts.hpp"      
 
 #include "../physics/physics.hpp"             
 #include "../utils/utils.hpp"                 
@@ -54,7 +54,7 @@ protected:
   physics::Quadtree quadtree; 
 };
 
-// in use (the main scene in test game)
+// in use (the main scene in the game)
 class gamePlayScene : public virtual Scene{
 public:
   using Scene::Scene; 

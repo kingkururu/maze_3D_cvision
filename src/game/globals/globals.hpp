@@ -25,7 +25,7 @@
 #include <cstdlib>
 #include <ctime>
 
-#include "../test-logging/log.hpp"
+#include "../logging/log.hpp"
 
 namespace SpriteComponents {
     enum Direction { NONE, LEFT, RIGHT, UP, DOWN };

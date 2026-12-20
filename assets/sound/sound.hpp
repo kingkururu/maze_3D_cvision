@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <iostream>
 
-#include "../../test-logging/log.hpp"
+#include "../../logging/log.hpp"
 
 
 class SoundClass{

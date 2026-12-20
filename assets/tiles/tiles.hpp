@@ -14,7 +14,7 @@
 #include <string>
 #include <filesystem>
 
-#include "../../test-logging/log.hpp"
+#include "../../logging/log.hpp"
 
 
 class Tile {
