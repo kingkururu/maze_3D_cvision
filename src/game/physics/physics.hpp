@@ -13,8 +13,8 @@
 #include <algorithm>
 #include <tuple>
 
-#include "../../test-assets/sprites/sprites.hpp" 
-#include "../../test-assets/tiles/tiles.hpp" 
+#include "../../assets/sprites/sprites.hpp" 
+#include "../../assets/tiles/tiles.hpp" 
 
 
 namespace physics{

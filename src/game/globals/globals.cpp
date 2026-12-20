@@ -77,7 +77,7 @@ namespace Constants {
     void initialize(){
         std::srand(static_cast<unsigned int>(std::time(nullptr))); 
 
-        readFromYaml(std::filesystem::path("test/test-src/game/globals/config.yaml"));
+        readFromYaml(std::filesystem::path("config/config.yaml"));
         writeRandomTileMap(TILEMAP_FILEPATH, DFSmazeGenerator);
         generateTilePathInstruction(TILEMAP_FILEPATH, AstarPathInstructionGenerator);
 

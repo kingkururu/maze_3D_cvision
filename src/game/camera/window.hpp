@@ -1,7 +1,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include "../test-logging/log.hpp" 
+#include "../logging/log.hpp" 
 
 
 class GameWindow{
